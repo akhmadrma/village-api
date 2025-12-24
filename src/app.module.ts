@@ -26,7 +26,7 @@ import { MonografiModule } from './monografi';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
-      validate,
+      validate: validate,
     }),
 
     // Winston Logger
