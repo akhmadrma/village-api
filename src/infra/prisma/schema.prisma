@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(OPERATOR)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  penduduk  Penduduk?
+}
+
+model Penduduk {
+  id               String       @id @default(uuid())
+  nik              String       @unique
+  nama             String
+  tempatLahir      String
+  tanggalLahir     DateTime
+  jenisKelamin     JenisKelamin
+  agama            String
+  alamat           String
+  rt               String
+  rw               String
+  statusPerkawinan String
+  pendidikan       String
+  pekerjaan        String
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  kkId   String?
+  kk     KartuKeluarga? @relation(fields: [kkId], references: [id])
+  userId String?        @unique
+  user   User?          @relation(fields: [userId], references: [id])
+}
+
+model KartuKeluarga {
+  id        String     @id @default(uuid())
+  noKK      String     @unique
+  alamat    String
+  rt        String
+  rw        String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  anggota   Penduduk[]
+}
+
+model MonografiDesa {
+  id              String   @id @default(uuid())
+  tahun           Int      @unique
+  jumlahPenduduk  Int
+  jumlahKK        Int
+  lakiLaki        Int
+  perempuan       Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
