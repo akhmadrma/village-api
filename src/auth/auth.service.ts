@@ -77,7 +77,7 @@ export class AuthService {
         name: dto.name,
         email: dto.email,
         password: hashedPassword,
-        role: dto.role as 'ADMIN' | 'OPERATOR' | 'VIEWER',
+        role: dto.role,
       },
       select: {
         id: true,
@@ -87,10 +87,22 @@ export class AuthService {
         createdAt: true,
       },
     });
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    };
 
     this.logger.log(`New user registered: ${user.email}`, 'AuthService');
 
-    return user;
+    return {
+      accessToken: this.jwtService.sign(payload),
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      },
+    };
   }
 
   async getProfile(userId: string) {
