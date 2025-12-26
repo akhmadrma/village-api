@@ -3,6 +3,16 @@ import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters';
 import { LoggingInterceptor } from './common/interceptors';
+import { LoggerService } from '@nestjs/common';
+import { AppLogger } from './common';
+
+// Webpack HMR type declaration
+declare const module: {
+  hot?: {
+    accept: () => void;
+    dispose: (callback: () => void) => void;
+  };
+};
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -10,8 +20,8 @@ async function bootstrap() {
   });
 
   // Get Winston logger from DI
-  const logger = app.get(WINSTON_MODULE_NEST_PROVIDER);
-  app.useLogger(logger);
+  const logger: LoggerService = app.get(WINSTON_MODULE_NEST_PROVIDER);
+  app.useLogger(new AppLogger(logger));
 
   // Global exception filter
   app.useGlobalFilters(new HttpExceptionFilter(logger));
@@ -27,6 +37,10 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
+  if (module.hot) {
+    module.hot.accept();
+    module.hot.dispose(() => void app.close());
+  }
 
   logger.log(
     `Application is running on: http://localhost:${port}/api`,

@@ -1,0 +1,2 @@
+### GET /api - Root endpoint
+GET http://localhost:3000/api

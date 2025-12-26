@@ -3,6 +3,10 @@ import { ConfigModule } from '@nestjs/config';
 import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
 
+// App
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+
 // Config
 import { configuration, validate } from './config';
 
@@ -59,5 +63,7 @@ import { MonografiModule } from './monografi';
     PendudukModule,
     MonografiModule,
   ],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}
