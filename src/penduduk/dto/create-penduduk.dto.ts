@@ -9,13 +9,29 @@ export const createPendudukSchema = z.object({
     .datetime()
     .or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
   jenisKelamin: z.enum(['LAKI_LAKI', 'PEREMPUAN']),
-  agama: z.string().min(2, 'Religion is required'),
+  agama: z.enum([
+    'ISLAM',
+    'PROTESTAN',
+    'HINDU',
+    'BUDHA',
+    'KATOLIK',
+    'KONGHUCU',
+  ]),
   alamat: z.string().min(5, 'Address must be at least 5 characters'),
   rt: z.string().min(1, 'RT is required'),
   rw: z.string().min(1, 'RW is required'),
-  statusPerkawinan: z.string().min(2, 'Marital status is required'),
-  pendidikan: z.string().min(2, 'Education is required'),
-  pekerjaan: z.string().min(2, 'Occupation is required'),
+  statusPerkawinan: z.enum([
+    'KAWIN',
+    'BELUM_KAWIN',
+    'KAWIN_TERCATAT',
+    'CERAI_HIDUP',
+    'CERAI_MATI',
+  ]),
+  pendidikanId: z.string().min(2, 'Education is required'),
+  statusHubunganDalamKeluargaId: z
+    .string()
+    .min(2, 'Relationship status is required'),
+  pekerjaanId: z.string().min(2, 'Occupation is required'),
   kkId: z.string().uuid().optional(),
 });
 

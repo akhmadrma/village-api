@@ -28,8 +28,9 @@ export class PendudukService {
         rt: dto.rt,
         rw: dto.rw,
         statusPerkawinan: dto.statusPerkawinan,
-        pendidikan: dto.pendidikan,
-        pekerjaan: dto.pekerjaan,
+        pendidikanId: dto.pendidikanId,
+        statusHubunganDalamKeluargaId: dto.statusHubunganDalamKeluargaId,
+        pekerjaanId: dto.pekerjaanId,
         kkId: dto.kkId,
       },
       include: {
@@ -183,31 +184,55 @@ export class PendudukService {
     }));
   }
 
-  async rekapPerPendidikan() {
+  async rekapPerPendidikan(): Promise<
+    Array<{ pendidikanId: string; pendidikan: string; jumlah: number }>
+  > {
     const result = await this.prisma.penduduk.groupBy({
-      by: ['pendidikan'],
+      by: ['pendidikanId'],
       _count: {
         id: true,
       },
     });
 
-    return result.map((item) => ({
-      pendidikan: item.pendidikan,
-      jumlah: item._count.id,
-    }));
+    // Fetch the Pendidikan details for each group
+    const data = await Promise.all(
+      result.map(async (item) => {
+        const pendidikan = await this.prisma.pendidikan.findUnique({
+          where: { id: item.pendidikanId },
+        });
+        return {
+          pendidikanId: item.pendidikanId,
+          pendidikan: pendidikan?.nama || 'Unknown',
+          jumlah: item._count.id,
+        };
+      }),
+    );
+
+    return data;
   }
 
-  async rekapPerPekerjaan() {
+  async rekapPerPekerjaan(): Promise<
+    Array<{ pekerjaan: string; jumlah: number }>
+  > {
     const result = await this.prisma.penduduk.groupBy({
-      by: ['pekerjaan'],
+      by: ['pekerjaanId'],
       _count: {
         id: true,
       },
     });
 
-    return result.map((item) => ({
-      pekerjaan: item.pekerjaan,
-      jumlah: item._count.id,
-    }));
+    const data = await Promise.all(
+      result.map(async (item) => {
+        const pekerjaan = await this.prisma.pekerjaan.findUnique({
+          where: { id: item.pekerjaanId },
+        });
+        return {
+          pekerjaan: pekerjaan?.nama || 'Unknown',
+          jumlah: item._count.id,
+        };
+      }),
+    );
+
+    return data;
   }
 }
