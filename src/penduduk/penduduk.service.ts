@@ -3,6 +3,7 @@ import { PrismaService } from '../infra/prisma';
 import { RedisCacheRepository } from '../infra/cache';
 import { CreatePendudukDto, UpdatePendudukDto } from './dto';
 import { AppLogger } from '../common/logger';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class PendudukService {
@@ -16,30 +17,38 @@ export class PendudukService {
   ) {}
 
   async create(dto: CreatePendudukDto) {
-    const penduduk = await this.prisma.penduduk.create({
-      data: {
-        nik: dto.nik,
-        nama: dto.nama,
-        tempatLahir: dto.tempatLahir,
-        tanggalLahir: new Date(dto.tanggalLahir),
-        jenisKelamin: dto.jenisKelamin,
-        agama: dto.agama,
-        alamat: dto.alamat,
-        rt: dto.rt,
-        rw: dto.rw,
-        statusPerkawinan: dto.statusPerkawinan,
-        pendidikanId: dto.pendidikanId,
-        statusHubunganDalamKeluargaId: dto.statusHubunganDalamKeluargaId,
-        pekerjaanId: dto.pekerjaanId,
-        kkId: dto.kkId,
-      },
-      include: {
-        kk: true,
-      },
-    });
-
-    this.logger.log(`Penduduk created: ${penduduk.nik}`, 'PendudukService');
-    return penduduk;
+    try {
+      const penduduk = await this.prisma.penduduk.create({
+        data: {
+          nik: dto.nik,
+          nama: dto.nama,
+          tempatLahir: dto.tempatLahir,
+          tanggalLahir: new Date(dto.tanggalLahir),
+          jenisKelamin: dto.jenisKelamin,
+          agama: dto.agama,
+          alamat: dto.alamat,
+          rt: dto.rt,
+          rw: dto.rw,
+          statusPerkawinan: dto.statusPerkawinan,
+          pendidikanId: dto.pendidikanId,
+          statusHubunganDalamKeluargaId: dto.statusHubunganDalamKeluargaId,
+          pekerjaanId: dto.pekerjaanId,
+          kkId: dto.kkId,
+        },
+        include: {
+          kk: true,
+        },
+      });
+      this.logger.log(`Penduduk created: ${penduduk.nik}`, 'PendudukService');
+      return penduduk;
+    } catch (error) {
+      // Re-throw Prisma errors for filter to handle
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        throw error;
+      }
+      this.logger.error(`Failed to create: ${error.message}`);
+      throw error;
+    }
   }
 
   async findAll(page = 1, limit = 10, search?: string) {
@@ -133,7 +142,7 @@ export class PendudukService {
       },
     });
 
-    // Invalidate cache
+    // Invalidate cache`
     await this.cache.delete(`${this.CACHE_PREFIX}${id}`);
 
     this.logger.log(`Penduduk updated: ${penduduk.nik}`, 'PendudukService');

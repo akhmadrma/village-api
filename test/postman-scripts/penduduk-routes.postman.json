@@ -1,0 +1,832 @@
+{
+  "info": {
+    "name": "Village Backend - Penduduk Routes",
+    "description": "Postman collection for testing resident (penduduk) management endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pendudukId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testNik",
+      "value": "1234567890123456",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "CRUD Operations",
+      "item": [
+        {
+          "name": "Create Penduduk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has penduduk data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('nik');",
+                  "    pm.expect(jsonData).to.have.property('nama');",
+                  "});",
+                  "",
+                  "// Store ID for later use",
+                  "if (pm.response.json().id) {",
+                  "    pm.environment.set(\"pendudukId\", pm.response.json().id);",
+                  "}",
+                  "",
+                  "// Store NIK for search tests",
+                  "if (pm.response.json().nik) {",
+                  "    pm.environment.set(\"testNik\", pm.response.json().nik);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nik\": \"1234567890123456\",\n  \"nama\": \"Budi Santoso\",\n  \"tempatLahir\": \"Jakarta\",\n  \"tanggalLahir\": \"1990-05-15\",\n  \"jenisKelamin\": \"LAKI_LAKI\",\n  \"agama\": \"ISLAM\",\n  \"alamat\": \"Jl. Merdeka No. 123\",\n  \"rt\": \"001\",\n  \"rw\": \"002\",\n  \"statusPerkawinan\": \"BELUM_KAWIN\",\n  \"pendidikanId\": \"01\",\n  \"statusHubunganDalamKeluargaId\": \"01\",\n  \"pekerjaanId\": \"01\",\n  \"kkId\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/penduduk",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk"]
+            },
+            "description": "Create a new resident record. All required fields must be provided. NIK must be exactly 16 characters."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nik\": \"1234567890123456\",\n  \"nama\": \"Budi Santoso\",\n  \"tempatLahir\": \"Jakarta\",\n  \"tanggalLahir\": \"1990-05-15\",\n  \"jenisKelamin\": \"LAKI_LAKI\",\n  \"agama\": \"ISLAM\",\n  \"alamat\": \"Jl. Merdeka No. 123\",\n  \"rt\": \"001\",\n  \"rw\": \"002\",\n  \"statusPerkawinan\": \"BELUM_KAWIN\",\n  \"pendidikanId\": \"01\",\n  \"statusHubunganDalamKeluargaId\": \"01\",\n  \"pekerjaanId\": \"01\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/penduduk",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["penduduk"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"uuid-here\",\n  \"nik\": \"1234567890123456\",\n  \"nama\": \"Budi Santoso\",\n  \"tempatLahir\": \"Jakarta\",\n  \"tanggalLahir\": \"1990-05-15T00:00:00.000Z\",\n  \"jenisKelamin\": \"LAKI_LAKI\",\n  \"agama\": \"ISLAM\",\n  \"alamat\": \"Jl. Merdeka No. 123\",\n  \"rt\": \"001\",\n  \"rw\": \"002\",\n  \"statusPerkawinan\": \"BELUM_KAWIN\",\n  \"createdAt\": \"2024-01-01T00:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Penduduk (Paginated)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has pagination data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('total');",
+                  "    pm.expect(jsonData).to.have.property('page');",
+                  "    pm.expect(jsonData).to.have.property('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get paginated list of residents. Default: page=1, limit=10"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/penduduk?page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["penduduk"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [...],\n  \"total\": 100,\n  \"page\": 1,\n  \"limit\": 10,\n  \"totalPages\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Search Penduduk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Search results match query\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk?search=Budi",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Budi"
+                }
+              ]
+            },
+            "description": "Search residents by name or NIK"
+          },
+          "response": []
+        },
+        {
+          "name": "Find Penduduk by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has correct penduduk\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.id).to.eql(pm.environment.get(\"pendudukId\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/{{pendudukId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{pendudukId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get a specific resident by UUID"
+          },
+          "response": []
+        },
+        {
+          "name": "Find Penduduk by NIK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"NIK matches\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.nik).to.eql(pm.environment.get(\"testNik\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/nik/{{testNik}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", "nik", ":nik"],
+              "variable": [
+                {
+                  "key": "nik",
+                  "value": "{{testNik}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Find a resident by their NIK (16-digit national ID)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Penduduk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data was updated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.alamat).to.eql('Jl. Updated Address No. 456');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alamat\": \"Jl. Updated Address No. 456\",\n  \"rt\": \"003\",\n  \"rw\": \"004\",\n  \"statusPerkawinan\": \"KAWIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/{{pendudukId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{pendudukId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update resident information. All fields are optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Penduduk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Penduduk was deleted\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/{{pendudukId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{pendudukId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete a resident record permanently"
+          },
+          "response": []
+        }
+      ],
+      "description": "Basic CRUD operations for resident management"
+    },
+    {
+      "name": "Reports & Statistics",
+      "item": [
+        {
+          "name": "Rekapitulasi per RT/RW",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has RT/RW data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.expect(jsonData[0]).to.have.property('rt');",
+                  "        pm.expect(jsonData[0]).to.have.property('rw');",
+                  "        pm.expect(jsonData[0]).to.have.property('jumlah');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/rekap/rt-rw",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", "rekap", "rt-rw"]
+            },
+            "description": "Get resident count grouped by RT and RW"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/penduduk/rekap/rt-rw",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["penduduk", "rekap", "rt-rw"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"rt\": \"001\",\n    \"rw\": \"002\",\n    \"jumlah\": 150\n  },\n  {\n    \"rt\": \"003\",\n    \"rw\": \"002\",\n    \"jumlah\": 125\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Rekapitulasi per Jenis Kelamin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has gender data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.expect(jsonData[0]).to.have.property('jenisKelamin');",
+                  "        pm.expect(jsonData[0]).to.have.property('jumlah');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/rekap/jenis-kelamin",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", "rekap", "jenis-kelamin"]
+            },
+            "description": "Get resident count grouped by gender (LAKI_LAKI, PEREMPUAN)"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/penduduk/rekap/jenis-kelamin",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["penduduk", "rekap", "jenis-kelamin"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"jenisKelamin\": \"LAKI_LAKI\",\n    \"jumlah\": 520\n  },\n  {\n    \"jenisKelamin\": \"PEREMPUAN\",\n    \"jumlah\": 480\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Rekapitulasi per Pendidikan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has education data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.expect(jsonData[0]).to.have.property('pendidikan');",
+                  "        pm.expect(jsonData[0]).to.have.property('jumlah');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/rekap/pendidikan",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", "rekap", "pendidikan"]
+            },
+            "description": "Get resident count grouped by education level"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/penduduk/rekap/pendidikan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["penduduk", "rekap", "pendidikan"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"pendidikan\": \"SD\",\n    \"jumlah\": 200\n  },\n  {\n    \"pendidikan\": \"SMP\",\n    \"jumlah\": 180\n  },\n  {\n    \"pendidikan\": \"SMA\",\n    \"jumlah\": 250\n  },\n  {\n    \"pendidikan\": \"S1\",\n    \"jumlah\": 150\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Rekapitulasi per Pekerjaan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has occupation data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.expect(jsonData[0]).to.have.property('pekerjaan');",
+                  "        pm.expect(jsonData[0]).to.have.property('jumlah');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penduduk/rekap/pekerjaan",
+              "host": ["{{baseUrl}}"],
+              "path": ["penduduk", "rekap", "pekerjaan"]
+            },
+            "description": "Get resident count grouped by occupation"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/penduduk/rekap/pekerjaan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["penduduk", "rekap", "pekerjaan"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"pekerjaan\": \"Petani\",\n    \"jumlah\": 180\n  },\n  {\n    \"pekerjaan\": \"Wiraswasta\",\n    \"jumlah\": 220\n  },\n  {\n    \"pekerjaan\": \"PNS\",\n    \"jumlah\": 80\n  },\n  {\n    \"pekerjaan\": \"Buruh\",\n    \"jumlah\": 150\n  }\n]"
+            }
+          ]
+        }
+      ],
+      "description": "Statistical reports and aggregated data"
+    }
+  ]
+}
