@@ -23,6 +23,7 @@ import { AuthModule } from './auth';
 import { UsersModule } from './users';
 import { PendudukModule } from './penduduk';
 import { MonografiModule } from './monografi';
+import { GeographModule } from './geograph';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { MonografiModule } from './monografi';
     UsersModule,
     PendudukModule,
     MonografiModule,
+    GeographModule,
   ],
   controllers: [AppController],
   providers: [AppService],

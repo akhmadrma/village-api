@@ -115,6 +115,31 @@ model KartuKeluarga {
   anggota   Penduduk[]
 }
 
+// Geography Desa
+model GeografiDesa {
+    id String @id @default(uuid())
+    namaDesa String
+    kodeWilayah String
+    kodePos String
+    kecamatan String
+    kabupaten String
+    provinsi String
+    koordinat String
+    luasWilayah String
+    batasUtara String
+    batasSelatan String
+    batasBarat String
+    batasTimur String
+    jarakDariPemerintahPusat String
+    jarakDariPemerintahPropinsi String
+    jarakDariPemerintahKabupaten String
+    jarakDariPemerintahKecamatan String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+}
+
+// Monografi Desa
 model MonografiDesa {
   id              String   @id @default(uuid())
   tahun           Int      @unique

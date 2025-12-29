@@ -31,7 +31,7 @@ export class UsersService {
         name: dto.name,
         email: dto.email,
         password: hashedPassword,
-        role: dto.role as 'ADMIN' | 'OPERATOR' | 'VIEWER',
+        role: dto.role,
       },
       select: {
         id: true,
