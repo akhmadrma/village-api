@@ -46,6 +46,7 @@ export class PendudukService {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw error;
       }
+      //TODO: fix error handling
       this.logger.error(`Failed to create: ${error.message}`);
       throw error;
     }
