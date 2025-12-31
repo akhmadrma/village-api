@@ -23,7 +23,6 @@ import { AuthModule } from './auth';
 import { UsersModule } from './users';
 import { PendudukModule } from './penduduk';
 import { MonografiModule } from './monografi';
-import { PeristiwaModule } from './peristiwa/peristiwa.module';
 import { GeographModule } from './geograph';
 import { PeristiwaModule } from './peristiwa/peristiwa.module';
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AppLogger } from 'src/common';
 import { PrismaService } from 'src/infra/prisma';
 import {
   createResponse,
@@ -10,12 +11,17 @@ import {
 
 @Injectable()
 export class BencanaService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly logger: AppLogger,
+  ) {}
 
   async create(dto: CreateBencanaDto): Promise<createResponse> {
     const bencana = await this.prisma.peristiwaBencana.create({
       data: dto,
     });
+
+    this.logger.log(`Bencana created ${bencana.id}`);
 
     return {
       message: 'Bencana created successfully',
@@ -40,6 +46,8 @@ export class BencanaService {
       data: dto,
     });
 
+    this.logger.log(`Bencana updated ${bencana.id}`);
+
     return {
       message: 'Bencana updated successfully',
       data: bencana,
@@ -50,6 +58,8 @@ export class BencanaService {
     const bencana = await this.prisma.peristiwaBencana.delete({
       where: { id },
     });
+
+    this.logger.log(`Bencana deleted ${bencana.id}`);
 
     return {
       message: `Bencana deleted ${bencana.id} successfully`,

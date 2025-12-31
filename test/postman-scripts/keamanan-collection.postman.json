@@ -1,0 +1,415 @@
+{
+  "info": {
+    "name": "Keamanan API Collection",
+    "description": "Postman collection for Peristiwa Keamanan API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "keamanan_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login - Get Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"jwt_token\", jsonData.access_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Keamanan",
+      "item": [
+        {
+          "name": "GET All Keamanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Keamanan - Pencurian",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"keamanan_id\", jsonData.data.id);",
+                  "",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has data\", function () {",
+                  "  pm.expect(jsonData).to.have.property('data');",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message\", function () {",
+                  "  pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-01-15T08:00:00.000Z\",\n  \"kategori\": \"PENCURIAN\",\n  \"keterangan\": \"Pencurian motor di parkiran\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Keamanan - Pembunuhan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-01-20T14:30:00.000Z\",\n  \"kategori\": \"PEMBUNUHAN\",\n  \"keterangan\": \"Kasus pembunuhan di sektor 5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Keamanan - Narkoba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-01-10T10:00:00.000Z\",\n  \"kategori\": \"NARKOBA\",\n  \"keterangan\": \"Penyalahgunaan narkoba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Keamanan - Operasi Keamanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-01-25T16:00:00.000Z\",\n  \"kategori\": \"OPERASI_KEAMANAN\",\n  \"keterangan\": \"Razia keamanan lingkungan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Keamanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keterangan\": \"Updated: Kasas diselesaikan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan/{{keamanan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan", "{{keamanan_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Keamanan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message\", function () {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan/{{keamanan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan", "{{keamanan_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalid Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-01-15T08:00:00.000Z\",\n  \"kategori\": \"INVALID_CATEGORY\",\n  \"keterangan\": \"Test invalid category\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Missing Required Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori\": \"PENCURIAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Invalid DateTime Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"not-a-valid-datetime\",\n  \"kategori\": \"PENCURIAN\",\n  \"keterangan\": \"Test invalid datetime\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/peristiwa/keamanan",
+              "host": ["{{base_url}}"],
+              "path": ["peristiwa", "keamanan"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
