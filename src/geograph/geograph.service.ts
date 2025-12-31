@@ -2,7 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { AppLogger } from 'src/common';
 import { RedisCacheRepository } from 'src/infra/cache';
 import { PrismaService } from 'src/infra/prisma';
-import { CreateGeographDto } from './dto';
+import {
+  CreateGeographDto,
+  createResponse,
+  deleteResponse,
+  findAllResponse,
+  updateResponse,
+} from './dto';
 import { GeografiDesa } from '@prisma/client';
 
 @Injectable()
@@ -16,7 +22,7 @@ export class GeographService {
     private readonly logger: AppLogger,
   ) {}
   // create
-  async create(dto: CreateGeographDto): Promise<GeografiDesa> {
+  async create(dto: CreateGeographDto): Promise<createResponse> {
     const geograph: GeografiDesa = await this.prisma.geografiDesa.create({
       data: {
         ...dto,
@@ -35,25 +41,33 @@ export class GeographService {
       `Geograph created for name: ${geograph.namaDesa}`,
       'GeographService',
     );
-    return geograph;
+    const response: createResponse = {
+      message: `Geograph ${geograph.namaDesa} created successfully`,
+      data: geograph,
+    };
+    return response;
   }
   // get all
-  async findAll(): Promise<GeografiDesa[]> {
+  async findAll(): Promise<findAllResponse> {
+    const response: findAllResponse = {
+      message: 'Geograph list',
+      data: [],
+    };
     const cached = await this.cache.get<GeografiDesa[]>(this.CACHE_KEY);
     if (cached) {
-      return cached;
+      response.data = cached;
+      return response;
     }
     const geograph = await this.prisma.geografiDesa.findMany();
     await this.cache.set(this.CACHE_KEY, geograph, this.CACHE_TTL);
-    return geograph;
+    response.data = geograph;
+    return response;
   }
-  // TODO get specific data for each row
-  // get specific
   // update
   async update(
     id: string,
     dto: Partial<CreateGeographDto>,
-  ): Promise<GeografiDesa> {
+  ): Promise<updateResponse> {
     const geograph: GeografiDesa = await this.prisma.geografiDesa.update({
       where: { id },
       data: {
@@ -73,7 +87,24 @@ export class GeographService {
       `Geograph updated for name: ${geograph.namaDesa}`,
       'GeographService',
     );
-    return geograph;
+    const response: updateResponse = {
+      message: `Geograph ${geograph.namaDesa} updated successfully`,
+      data: geograph,
+    };
+    return response;
   }
   // delete
+  async delete(id: string) {
+    const geograph = await this.prisma.geografiDesa.delete({ where: { id } });
+    // Invalidate cache
+    await this.cache.delete(this.CACHE_KEY);
+    this.logger.log(
+      `Geograph deleted for name: ${geograph.namaDesa}`,
+      'GeographService',
+    );
+    const response: deleteResponse = {
+      message: `Geograph ${geograph.namaDesa} deleted successfully`,
+    };
+    return response;
+  }
 }
