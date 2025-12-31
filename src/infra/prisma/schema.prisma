@@ -19,6 +19,25 @@ enum JenisKelamin {
   LAKI_LAKI
   PEREMPUAN
 }
+enum KategoriBencana {
+  BENCANA_ALAM
+  BENCANA_NONALAM
+  BENCANA_SOSIAL
+}
+
+enum KategoriKeamanan{
+    OPERASI_KEAMANAN
+  PENCURIAN
+  PEMERKOSAAN
+  KENAKALAN_REMAJA
+  PEMBUNUHAN
+  PERAMPOKAN
+  PENIPUAN
+  TINDAKAN_KEKERASA
+  NARKOBA
+  LAINNYA
+}
+
 
 model User {
   id        String   @id @default(uuid())
@@ -66,6 +85,24 @@ model KartuKeluarga {
   updatedAt DateTime   @updatedAt
 
   anggota   Penduduk[]
+}
+
+model PeristiwaKeamanan{
+  id        String @id @default(uuid())
+  tanggal   DateTime
+  kategori  KategoriKeamanan
+  keterangan String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model PeristiwaBencana{
+  id        String @id @default(uuid())
+  tanggal   DateTime
+  kategori  KategoriBencana
+  keterangan String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model MonografiDesa {
