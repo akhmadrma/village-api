@@ -1,0 +1,389 @@
+{
+  "info": {
+    "name": "Geograph API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API tests for Geograph (Village Geography) module - CRUD operations with validation"
+  },
+  "item": [
+    {
+      "name": "GET All Geographs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph"]
+        },
+        "description": "Retrieve all village geography records (cached)"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has correct structure\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "    pm.expect(jsonData).to.have.property('data');",
+              "    pm.expect(jsonData.data).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"Data contains valid geograph objects\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.data.length > 0) {",
+              "        const item = jsonData.data[0];",
+              "        pm.expect(item).to.have.property('id');",
+              "        pm.expect(item).to.have.property('namaDesa');",
+              "        pm.expect(item).to.have.property('kodeWilayah');",
+              "        pm.expect(item).to.have.property('provinsi');",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Create Geograph",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"namaDesa\": \"Desa Sukamaju\",\n  \"kodeWilayah\": \"32.01.01.2001\",\n  \"kodePos\": \"40123\",\n  \"kecamatan\": \"Kecamatan Test\",\n  \"kabupaten\": \"Kabupaten Test\",\n  \"provinsi\": \"Jawa Barat\",\n  \"koordinat\": \"-6.2088,106.8456\",\n  \"luasWilayah\": \"150.5\",\n  \"batasUtara\": \"Desa Utara\",\n  \"batasSelatan\": \"Desa Selatan\",\n  \"batasBarat\": \"Desa Barat\",\n  \"batasTimur\": \"Desa Timur\",\n  \"jarakDariPemerintahPusat\": 150000,\n  \"jarakDariPemerintahPropinsi\": 50000,\n  \"jarakDariPemerintahKabupaten\": 15000,\n  \"jarakDariPemerintahKecamatan\": 3000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph"]
+        },
+        "description": "Create new village geography record"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response has success message\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "    pm.expect(jsonData.message).to.include('created successfully');",
+              "    pm.expect(jsonData).to.have.property('data');",
+              "});",
+              "",
+              "pm.test(\"Data contains created geograph\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    const item = jsonData.data;",
+              "    pm.expect(item).to.have.property('id');",
+              "    pm.expect(item.namaDesa).to.eql('Desa Sukamaju');",
+              "    pm.expect(item.provinsi).to.eql('Jawa Barat');",
+              "    pm.expect(item.kodeWilayah).to.eql('32.01.01.2001');",
+              "    ",
+              "    // Store ID for update/delete tests",
+              "    pm.environment.set('geographId', item.id);",
+              "});",
+              "",
+              "pm.test(\"Distance fields converted to strings\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    const item = jsonData.data;",
+              "    pm.expect(item.jarakDariPemerintahPusat).to.be.a('string');",
+              "    pm.expect(item.jarakDariPemerintahPropinsi).to.be.a('string');",
+              "    pm.expect(item.jarakDariPemerintahKabupaten).to.be.a('string');",
+              "    pm.expect(item.jarakDariPemerintahKecamatan).to.be.a('string');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Create - Validation Error (Short Name)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"namaDesa\": \"AB\",\n  \"kodeWilayah\": \"32.01.01.2001\",\n  \"kodePos\": \"40123\",\n  \"kecamatan\": \"Kecamatan Test\",\n  \"kabupaten\": \"Kabupaten Test\",\n  \"provinsi\": \"Jawa Barat\",\n  \"koordinat\": \"-6.2088,106.8456\",\n  \"luasWilayah\": \"150.5\",\n  \"batasUtara\": \"Desa Utara\",\n  \"batasSelatan\": \"Desa Selatan\",\n  \"batasBarat\": \"Desa Barat\",\n  \"batasTimur\": \"Desa Timur\",\n  \"jarakDariPemerintahPusat\": 150000,\n  \"jarakDariPemerintahPropinsi\": 50000,\n  \"jarakDariPemerintahKabupaten\": 15000,\n  \"jarakDariPemerintahKecamatan\": 3000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph"]
+        },
+        "description": "Test validation: namaDesa too short (min 3 chars)"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response contains validation error\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('statusCode');",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Create - Validation Error (Invalid Distance)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"namaDesa\": \"Desa Test\",\n  \"kodeWilayah\": \"32.01.01.2001\",\n  \"kodePos\": \"40123\",\n  \"kecamatan\": \"Kecamatan Test\",\n  \"kabupaten\": \"Kabupaten Test\",\n  \"provinsi\": \"Jawa Barat\",\n  \"koordinat\": \"-6.2088,106.8456\",\n  \"luasWilayah\": \"150.5\",\n  \"batasUtara\": \"Desa Utara\",\n  \"batasSelatan\": \"Desa Selatan\",\n  \"batasBarat\": \"Desa Barat\",\n  \"batasTimur\": \"Desa Timur\",\n  \"jarakDariPemerintahPusat\": 0,\n  \"jarakDariPemerintahPropinsi\": 50000,\n  \"jarakDariPemerintahKabupaten\": 15000,\n  \"jarakDariPemerintahKecamatan\": 3000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph"]
+        },
+        "description": "Test validation: distance below minimum (min 1)"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response contains validation error\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT Update Geograph",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"namaDesa\": \"Desa Sukamaju Updated\",\n  \"kodeWilayah\": \"32.01.01.2002\",\n  \"kodePos\": \"40124\",\n  \"kecamatan\": \"Kecamatan Updated\",\n  \"kabupaten\": \"Kabupaten Test\",\n  \"provinsi\": \"Jawa Barat\",\n  \"koordinat\": \"-6.2088,106.8456\",\n  \"luasWilayah\": \"150.5\",\n  \"batasUtara\": \"Desa Utara\",\n  \"batasSelatan\": \"Desa Selatan\",\n  \"batasBarat\": \"Desa Barat\",\n  \"batasTimur\": \"Desa Timur\",\n  \"jarakDariPemerintahPusat\": 150000,\n  \"jarakDariPemerintahPropinsi\": 50000,\n  \"jarakDariPemerintahKabupaten\": 15000,\n  \"jarakDariPemerintahKecamatan\": 3000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph", ":id"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{geographId}}",
+              "description": "Geograph ID from previous create test"
+            }
+          ]
+        },
+        "description": "Update existing village geography record"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has success message\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "    pm.expect(jsonData.message).to.include('updated successfully');",
+              "    pm.expect(jsonData).to.have.property('data');",
+              "});",
+              "",
+              "pm.test(\"Data contains updated geograph\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    const item = jsonData.data;",
+              "    pm.expect(item.namaDesa).to.eql('Desa Sukamaju Updated');",
+              "    pm.expect(item.kecamatan).to.eql('Kecamatan Updated');",
+              "    pm.expect(item.kodePos).to.eql('40124');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT Update - Not Found",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"namaDesa\": \"Desa Test\",\n  \"kodeWilayah\": \"32.01.01.2001\",\n  \"kodePos\": \"40123\",\n  \"kecamatan\": \"Kecamatan Test\",\n  \"kabupaten\": \"Kabupaten Test\",\n  \"provinsi\": \"Jawa Barat\",\n  \"koordinat\": \"-6.2088,106.8456\",\n  \"luasWilayah\": \"150.5\",\n  \"batasUtara\": \"Desa Utara\",\n  \"batasSelatan\": \"Desa Selatan\",\n  \"batasBarat\": \"Desa Barat\",\n  \"batasTimur\": \"Desa Timur\",\n  \"jarakDariPemerintahPusat\": 150000,\n  \"jarakDariPemerintahPropinsi\": 50000,\n  \"jarakDariPemerintahKabupaten\": 15000,\n  \"jarakDariPemerintahKecamatan\": 3000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph/nonexistent-id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph", "nonexistent-id"]
+        },
+        "description": "Test update with invalid ID"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404 or 500\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([404, 500]);",
+              "});",
+              "",
+              "pm.test(\"Response contains error message\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE Geograph",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph", ":id"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{geographId}}",
+              "description": "Geograph ID from previous create test"
+            }
+          ]
+        },
+        "description": "Delete village geography record"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has success message\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "    pm.expect(jsonData.message).to.include('deleted successfully');",
+              "});",
+              "",
+              "pm.test(\"Response only has message property\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.not.have.property('data');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE - Not Found",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/geograph/nonexistent-id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "geograph", "nonexistent-id"]
+        },
+        "description": "Test delete with invalid ID"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404 or 500\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([404, 500]);",
+              "});",
+              "",
+              "pm.test(\"Response contains error message\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "geographId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

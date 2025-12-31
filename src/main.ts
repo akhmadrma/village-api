@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './common/filters';
+import { HttpExceptionFilter, PrismaExceptionFilter } from './common/filters';
 import { LoggingInterceptor } from './common/interceptors';
 import { LoggerService } from '@nestjs/common';
 import { AppLogger } from './common';
@@ -25,6 +25,11 @@ async function bootstrap() {
 
   // Global exception filter
   app.useGlobalFilters(new HttpExceptionFilter(logger));
+
+  // Register Prisma exception filter (before HttpExceptionFilter)
+  app.useGlobalFilters(
+    new PrismaExceptionFilter(app.get(WINSTON_MODULE_NEST_PROVIDER)),
+  );
 
   // Global logging interceptor
   app.useGlobalInterceptors(new LoggingInterceptor(logger));

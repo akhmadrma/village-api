@@ -1,2 +1,87 @@
 ### GET /api - Root endpoint
 GET http://localhost:3000/api
+
+### POST /api/auth/login - User login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+### POST /api/auth/register - User registration
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "John",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "OPERATOR"
+}
+
+### POST /api/penduduk - Create new resident (requires JWT token)
+POST http://localhost:3000/api/penduduk
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMzNhMjgzYS01YjVjLTQ4ZmItYTcwYS04ZWQwNjdhNmE1NmMiLCJlbWFpbCI6ImpvaG5AZXhhbXBsZS5jb20iLCJyb2xlIjoiT1BFUkFUT1IiLCJpYXQiOjE3NjY3NjkwNzAsImV4cCI6MTc2Njg1NTQ3MH0.kXZTjBETHYzjsjyKzjn31GnVXq3IIEjusVWmXmY98U0
+Content-Type: application/json
+
+{
+  "nik": "1234567890123456",
+  "nama": "Budi Santoso",
+  "tempatLahir": "Jakarta",
+  "tanggalLahir": "1990-05-15",
+  "jenisKelamin": "LAKI_LAKI",
+  "agama": "ISLAM",
+  "alamat": "Jl. Merdeka No. 10", 
+  "rt": "001",
+  "rw": "002",
+  "statusPerkawinan": "BELUM_KAWIN",
+  "pendidikanId": "ed97c278-98f5-4f7c-8011-107293631939",
+  "statusHubunganDalamKeluargaId": "c87eb098-287f-4753-88b0-b4a9e29cebd2",
+  "pekerjaanId": "939bad7a-fc4c-46af-8faa-53a3a55182ca"
+}
+
+### POST /api/penduduk - Create female resident
+POST http://localhost:3000/api/penduduk
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMzNhMjgzYS01YjVjLTQ4ZmItYTcwYS04ZWQwNjdhNmE1NmMiLCJlbWFpbCI6ImpvaG5AZXhhbXBsZS5jb20iLCJyb2xlIjoiT1BFUkFUT1IiLCJpYXQiOjE3NjY3Njg1NzYsImV4cCI6MTc2Njg1NDk3Nn0._c5TNwL09xLgBQf_qRgD7xvgYLXtTns1-DTWvYLM20o
+Content-Type: application/json
+
+{
+  "nik": "9876543210987654",
+  "nama": "Siti Aminah",
+  "tempatLahir": "Bandung",
+  "tanggalLahir": "1995-08-22",
+  "jenisKelamin": "PEREMPUAN",
+  "agama": "ISLAM",
+  "alamat": "Jl. Pahlawan Revolusi No. 25",
+  "rt": "003",
+  "rw": "001",
+  "statusPerkawinan": "KAWIN",
+  "pendidikanId": "2",
+  "statusHubunganDalamKeluargaId": "2",
+  "pekerjaanId": "3",
+  "kkId": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+### POST /api/penduduk - Create resident with datetime birthdate format
+POST http://localhost:3000/api/penduduk
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMzNhMjgzYS01YjVjLTQ4ZmItYTcwYS04ZWQwNjdhNmE1NmMiLCJlbWFpbCI6ImpvaG5AZXhhbXBsZS5jb20iLCJyb2xlIjoiT1BFUkFUT1IiLCJpYXQiOjE3NjY3Njg1NzYsImV4cCI6MTc2Njg1NDk3Nn0._c5TNwL09xLgBQf_qRgD7xvgYLXtTns1-DTWvYLM20o
+Content-Type: application/json
+
+{
+  "nik": "5555555555555555",
+  "nama": "Ahmad Wijaya",
+  "tempatLahir": "Surabaya",
+  "tanggalLahir": "1988-03-10T00:00:00.000Z",
+  "jenisKelamin": "LAKI_LAKI",
+  "agama": "PROTESTAN",
+  "alamat": "Jl. Tunjungan No. 45",
+  "rt": "005",
+  "rw": "010",
+  "statusPerkawinan": "CERAI_HIDUP",
+  "pendidikanId": "3",
+  "statusHubunganDalamKeluargaId": "4",
+  "pekerjaanId": "5"
+}
+

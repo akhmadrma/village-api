@@ -16,7 +16,7 @@ interface ErrorResponse {
   path: string;
   method: string;
   message: string | string[];
-  error?: string;
+  error?: string | string[];
 }
 
 @Catch()
@@ -69,7 +69,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       path: request.url,
       method: request.method,
       message,
-      ...(error && { error }),
+      error,
     };
 
     response.status(status).json(errorResponse);

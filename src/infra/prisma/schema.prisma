@@ -9,17 +9,12 @@ datasource db {
   provider = "postgresql"
 }
 
+// User Module
 enum UserRole {
   ADMIN
   OPERATOR
   VIEWER
 }
-
-enum JenisKelamin {
-  LAKI_LAKI
-  PEREMPUAN
-}
-
 model User {
   id        String   @id @default(uuid())
   name      String
@@ -33,6 +28,51 @@ model User {
   penduduk  Penduduk?
 }
 
+// Penduduk Module
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum Agama {
+  ISLAM
+  PROTESTAN
+  KATOLIK
+  HINDU
+  BUDHA
+  KONGHUCU
+}
+
+enum StatusPerkawinan {
+  KAWIN
+  BELUM_KAWIN
+  KAWIN_TERCATAT
+  CERAI_HIDUP
+  CERAI_MATI
+}
+
+
+model Pendidikan {
+  id   String @id @default(uuid())
+  nama String @unique
+
+  penduduk Penduduk[]
+}
+
+model Pekerjaan {
+  id   String @id @default(uuid())
+  nama String @unique
+
+  penduduk Penduduk[]
+}
+
+model StatusHubunganDalamKeluarga {
+  id   String @id @default(uuid())
+  nama String @unique
+
+  penduduk Penduduk[]
+}
+
 model Penduduk {
   id               String       @id @default(uuid())
   nik              String       @unique
@@ -40,15 +80,22 @@ model Penduduk {
   tempatLahir      String
   tanggalLahir     DateTime
   jenisKelamin     JenisKelamin
-  agama            String
+  agama            Agama
   alamat           String
   rt               String
   rw               String
-  statusPerkawinan String
-  pendidikan       String
-  pekerjaan        String
+  statusPerkawinan StatusPerkawinan
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
+
+  pendidikanId     String
+  pendidikan       Pendidikan   @relation(fields: [pendidikanId], references: [id])
+
+  pekerjaanId      String
+  pekerjaan        Pekerjaan    @relation(fields: [pekerjaanId], references: [id])
+
+  statusHubunganDalamKeluargaId String
+  statusHubunganDalamKeluarga StatusHubunganDalamKeluarga @relation(fields: [statusHubunganDalamKeluargaId], references: [id])
 
   kkId   String?
   kk     KartuKeluarga? @relation(fields: [kkId], references: [id])
@@ -68,6 +115,31 @@ model KartuKeluarga {
   anggota   Penduduk[]
 }
 
+// Geography Desa
+model GeografiDesa {
+    id String @id @default(uuid())
+    namaDesa String
+    kodeWilayah String
+    kodePos String
+    kecamatan String
+    kabupaten String
+    provinsi String
+    koordinat String
+    luasWilayah String
+    batasUtara String
+    batasSelatan String
+    batasBarat String
+    batasTimur String
+    jarakDariPemerintahPusat String
+    jarakDariPemerintahPropinsi String
+    jarakDariPemerintahKabupaten String
+    jarakDariPemerintahKecamatan String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+}
+
+// Monografi Desa
 model MonografiDesa {
   id              String   @id @default(uuid())
   tahun           Int      @unique
