@@ -64,7 +64,6 @@ import { PeristiwaModule } from './peristiwa/peristiwa.module';
     UsersModule,
     PendudukModule,
     MonografiModule,
-    PeristiwaModule,
     GeographModule,
     PeristiwaModule,
   ],

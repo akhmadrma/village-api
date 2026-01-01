@@ -3,6 +3,7 @@ import { PrismaService } from '../infra/prisma';
 import { RedisCacheRepository } from '../infra/cache';
 import { CreatePendudukDto, UpdatePendudukDto } from './dto';
 import { AppLogger } from '../common/logger';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class PendudukService {
