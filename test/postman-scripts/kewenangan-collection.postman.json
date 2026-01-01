@@ -1,0 +1,993 @@
+{
+  "info": {
+    "name": "Village Backend - Kewenangan Routes",
+    "description": "Postman collection for testing village authority (kewenangan) management endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "kewenanganNama",
+      "value": "Pembangunan Desa",
+      "type": "string"
+    },
+    {
+      "key": "bidangId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "kategoriId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Kewenangan - CRUD",
+      "item": [
+        {
+          "name": "Create Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has kewenangan data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('nama');",
+                  "    pm.expect(jsonData.data).to.have.property('kategoriKewenangan');",
+                  "    pm.expect(jsonData.data).to.have.property('bidangKewenangan');",
+                  "});",
+                  "",
+                  "// Store nama for later use",
+                  "if (pm.response.json().data && pm.response.json().data.nama) {",
+                  "    pm.environment.set(\"kewenanganNama\", pm.response.json().data.nama);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pembangunan Desa\",\n  \"kategoriKewenangan\": \"Pembangunan\",\n  \"bidangKewenangan\": \"Fisik\",\n  \"landasanHukumUrl\": \"https://peraturan.go.id/example/uu-desa-001\",\n  \"tanggalPenetapan\": \"2024-01-15T00:00:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan"]
+            },
+            "description": "Create a new village authority (kewenangan). nama: 3-255 chars, kategoriKewenangan: 3-255 chars, bidangKewenangan: 3-255 chars, landasanHukumUrl: valid URL, tanggalPenetapan: ISO 8601 datetime"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Pembangunan Desa\",\n  \"kategoriKewenangan\": \"Pembangunan\",\n  \"bidangKewenangan\": \"Fisik\",\n  \"landasanHukumUrl\": \"https://peraturan.go.id/example/uu-desa-001\",\n  \"tanggalPenetapan\": \"2024-01-15T00:00:00.000Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Kewenangan created successfully\",\n  \"data\": {\n    \"nama\": \"Pembangunan Desa\",\n    \"kategoriKewenangan\": \"Pembangunan\",\n    \"bidangKewenangan\": \"Fisik\",\n    \"landasanHukumUrl\": \"https://peraturan.go.id/example/uu-desa-001\",\n    \"tanggalPenetapan\": \"2024-01-15T00:00:00.000Z\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message and data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan"]
+            },
+            "description": "Get all village authorities (no authentication required)"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Kewenangan found successfully\",\n  \"data\": [\n    {\n      \"nama\": \"Pembangunan Desa\",\n      \"kategoriKewenangan\": \"Pembangunan\",\n      \"bidangKewenangan\": \"Fisik\",\n      \"landasanHukumUrl\": \"https://peraturan.go.id/example/uu-desa-001\",\n      \"tanggalPenetapan\": \"2024-01-15T00:00:00.000Z\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Find Kewenangan by Nama",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has correct kewenangan\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('nama');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/{{kewenanganNama}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", ":nama"],
+              "variable": [
+                {
+                  "key": "nama",
+                  "value": "{{kewenanganNama}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Find a specific kewenangan by its name (URL encoded if needed). No authentication required."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan/Pembangunan%20Desa",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan", "Pembangunan%20Desa"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Kewenangan found successfully\",\n  \"data\": {\n    \"nama\": \"Pembangunan Desa\",\n    \"kategoriKewenangan\": \"Pembangunan\",\n    \"bidangKewenangan\": \"Fisik\",\n    \"landasanHukumUrl\": \"https://peraturan.go.id/example/uu-desa-001\",\n    \"tanggalPenetapan\": \"2024-01-15T00:00:00.000Z\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan/NonExistent",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan", "NonExistent"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"statusCode\": 404,\n  \"message\": \"Kewenangan with name NonExistent not found\",\n  \"error\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data was updated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data.landasanHukumUrl).to.eql('https://peraturan.go.id/example/updated');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pembangunan Desa\",\n  \"kategoriKewenangan\": \"Pembangunan\",\n  \"bidangKewenangan\": \"Fisik\",\n  \"landasanHukumUrl\": \"https://peraturan.go.id/example/updated\",\n  \"tanggalPenetapan\": \"2024-02-01T00:00:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/{{kewenanganNama}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", ":nama"],
+              "variable": [
+                {
+                  "key": "nama",
+                  "value": "{{kewenanganNama}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update kewenangan by name. All fields required. JWT authentication required."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Kewenangan was deleted\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('deleted successfully');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/{{kewenanganNama}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", ":nama"],
+              "variable": [
+                {
+                  "key": "nama",
+                  "value": "{{kewenanganNama}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete kewenangan by name. JWT authentication required."
+          },
+          "response": []
+        }
+      ],
+      "description": "CRUD operations for main kewenangan entity using nama (string) as identifier"
+    },
+    {
+      "name": "Bidang Kewenangan - CRUD",
+      "item": [
+        {
+          "name": "Create Bidang Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has bidang data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('nama');",
+                  "});",
+                  "",
+                  "// Store ID for later use",
+                  "if (pm.response.json().data && pm.response.json().data.id) {",
+                  "    pm.environment.set(\"bidangId\", pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Fisik\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/bidang",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "bidang"]
+            },
+            "description": "Create a new bidang kewenangan (authority sector). nama: 3-255 chars. JWT authentication required."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Fisik\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan/bidang",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan", "bidang"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"BidangKewenangan created successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"nama\": \"Fisik\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Bidang Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message and data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/bidang",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "bidang"]
+            },
+            "description": "Get all bidang kewenangan (no authentication required)"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan/bidang",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan", "bidang"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"BidangKewenangan found successfully\",\n  \"data\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"nama\": \"Fisik\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    },\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440001\",\n      \"nama\": \"Non-Fisik\",\n      \"createdAt\": \"2024-01-15T10:31:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Bidang Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data was updated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Fisik Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/bidang/{{bidangId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "bidang", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{bidangId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update bidang kewenangan by UUID. ParseUUIDPipe validates UUID format. JWT authentication required."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Bidang Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Bidang was deleted\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/bidang/{{bidangId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "bidang", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{bidangId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete bidang kewenangan by UUID. JWT authentication required."
+          },
+          "response": []
+        }
+      ],
+      "description": "CRUD operations for bidang kewenangan (authority sectors) using UUID as identifier"
+    },
+    {
+      "name": "Kategori Kewenangan - CRUD",
+      "item": [
+        {
+          "name": "Create Kategori Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has kategori data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('nama');",
+                  "});",
+                  "",
+                  "// Store ID for later use",
+                  "if (pm.response.json().data && pm.response.json().data.id) {",
+                  "    pm.environment.set(\"kategoriId\", pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pembangunan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/kategori",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "kategori"]
+            },
+            "description": "Create a new kategori kewenangan (authority category). nama: 3-255 chars. JWT authentication required."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Pembangunan\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan/kategori",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan", "kategori"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"KategoriKewenangan created successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440002\",\n    \"nama\": \"Pembangunan\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Kategori Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message and data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/kategori",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "kategori"]
+            },
+            "description": "Get all kategori kewenangan (no authentication required)"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/kewenangan/kategori",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["kewenangan", "kategori"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"KategoriKewenangan found successfully\",\n  \"data\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440002\",\n      \"nama\": \"Pembangunan\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    },\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440003\",\n      \"nama\": \"Keuangan\",\n      \"createdAt\": \"2024-01-15T10:31:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Kategori Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data was updated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pembangunan Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/kategori/{{kategoriId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "kategori", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{kategoriId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update kategori kewenangan by UUID. ParseUUIDPipe validates UUID format. JWT authentication required."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Kategori Kewenangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Kategori was deleted\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kewenangan/kategori/{{kategoriId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kewenangan", "kategori", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{kategoriId}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete kategori kewenangan by UUID. JWT authentication required."
+          },
+          "response": []
+        }
+      ],
+      "description": "CRUD operations for kategori kewenangan (authority categories) using UUID as identifier"
+    }
+  ]
+}

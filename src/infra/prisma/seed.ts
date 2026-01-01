@@ -22,6 +22,8 @@ async function main() {
   await seedPendidikan();
   await seedPekerjaan();
   await seedStatusHubunganDalamKeluarga();
+  await seedBidangKewenanganDesa();
+  await seedKategoriKewenanganDesa();
 
   console.log('✅ Database seeding completed successfully');
 }
@@ -195,6 +197,59 @@ async function seedStatusHubunganDalamKeluarga() {
   }
 
   console.log(`✅ Seeded ${statusHubunganData.length} relationship statuses`);
+}
+/**
+  Seed BidangKewenanganDesa
+  Based on UUD
+ */
+async function seedBidangKewenanganDesa() {
+  console.log('\n👨‍👩‍👧‍👦 Seeding BidangKewenanganDesa...');
+
+  const bidangKewenanganData = [
+    'Kesehatan',
+    'Pendidikan',
+    'Pemerintahan',
+    'Kependudukan',
+  ];
+
+  for (const nama of bidangKewenanganData) {
+    await prisma.bidangKewenangan.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  console.log(
+    `✅ Seeded ${bidangKewenanganData.length} bidang kewenangan desa`,
+  );
+}
+/**
+  Seed KategoriKewenanganDesa
+  Based on UUD
+ */
+
+async function seedKategoriKewenanganDesa() {
+  console.log('\n👨‍👩‍👧‍👦 Seeding KategoriKewenanganDesa...');
+
+  const kategoriKewenanganData = [
+    'Peraturan Desa',
+    'Tugas atau program dari pemerintah pusat',
+    'Tugas atau program dari pemerintah provinsi',
+    'Tugas atau program dari pemerintah kabupaten/kota',
+  ];
+
+  for (const nama of kategoriKewenanganData) {
+    await prisma.kategoriKewenangan.upsert({
+      where: { nama },
+      update: {},
+      create: { nama },
+    });
+  }
+
+  console.log(
+    `✅ Seeded ${kategoriKewenanganData.length} kategori kewenangan desa`,
+  );
 }
 
 main()
