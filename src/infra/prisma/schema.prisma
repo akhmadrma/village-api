@@ -122,6 +122,12 @@ model Penduduk {
   kk     KartuKeluarga? @relation(fields: [kkId], references: [id])
   userId String?        @unique
   user   User?          @relation(fields: [userId], references: [id])
+
+  ketuaRT RukunTetangga?
+  ketuaRW RukunWarga?
+  ketuaDusun Dusun?
+  aparatur AparaturDesa?
+  ketuaLembagaDesa LembagaDesa?
 }
 
 model KartuKeluarga {
@@ -188,4 +194,101 @@ model MonografiDesa {
   perempuan       Int
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+//Sarana Prasarana Desa
+enum KondisiSarpras{
+AKTIF
+NONAKTIF
+LAINNYA
+}
+enum JenisSarpras{
+UMUM
+PENDIDIKAN
+KESEHATAN
+IBADAH
+LAINNYA
+}
+model SaranaPrasarana{
+    id String @id @default(uuid())
+    nama String @unique
+    jumlah String
+    kondisi KondisiSarpras
+    jenis JenisSarpras
+    keterangan String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+//Lembaga Desa
+// non pemerintah
+model LembagaDesa{
+  id String @id @default(uuid())
+  nama String @unique
+  jumlahAnggota String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketuaId String @unique
+}
+
+//pemerintahan 
+model RukunTetangga{
+  id String @id @default(uuid())
+  nomor String 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketuaId String @unique
+
+  RukunWarga RukunWarga @relation(fields: [RukunWargaId], references: [id])
+  RukunWargaId String
+}
+
+model RukunWarga{
+  id String @id @default(uuid())
+  nomor String 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketuaId String @unique
+
+  dusun Dusun @relation(fields: [dusunId], references: [id])
+  dusunId String
+
+  RukunTetangga RukunTetangga[]
+}
+
+model Dusun{
+  id String @id @default(uuid())
+  nama String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketuaId String @unique
+
+  RukunWarga RukunWarga[]
+}
+
+enum JabatanAparaturDesa{
+  KEPALA_DESA
+  SEKERTARIS_DESA
+  KETUA_BPD
+  PERANGKAT_DESA
+}
+
+model AparaturDesa{
+  id String @id @default(uuid())
+  tahun String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jabatan JabatanAparaturDesa
+  aparatur Penduduk @relation(fields: [aparaturId], references: [id])
+  aparaturId String @unique
+
 }
