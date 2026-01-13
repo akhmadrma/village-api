@@ -28,6 +28,7 @@ import { PeristiwaModule } from './peristiwa/peristiwa.module';
 import { SarprasModule } from './sarpras/sarpras.module';
 import { DusunModule } from './dusun/dusun.module';
 import { RukunWargaModule } from './rukun-warga/rukun-warga.module';
+import { RukunTetanggaModule } from './rukun-tetangga/rukun-tetangga.module';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { RukunWargaModule } from './rukun-warga/rukun-warga.module';
     SarprasModule,
     DusunModule,
     RukunWargaModule,
+    RukunTetanggaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

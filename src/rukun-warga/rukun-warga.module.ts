@@ -4,6 +4,6 @@ import { RukunWargaService } from './rukun-warga.service';
 
 @Module({
   controllers: [RukunWargaController],
-  providers: [RukunWargaService]
+  providers: [RukunWargaService],
 })
 export class RukunWargaModule {}

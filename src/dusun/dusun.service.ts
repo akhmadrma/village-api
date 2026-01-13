@@ -79,10 +79,9 @@ export class DusunService {
     const dusun = await this.prisma.dusun.findUnique({
       where: { id },
       include: {
-        ketua: { select: { nama: true } },
+        ketua: true,
         RukunWarga: {
-          select: { nomor: true },
-          include: { RukunTetangga: { select: { nomor: true } } },
+          include: { RukunTetangga: true },
         },
       },
     });
