@@ -26,6 +26,8 @@ import { MonografiModule } from './monografi';
 import { GeographModule } from './geograph';
 import { PeristiwaModule } from './peristiwa/peristiwa.module';
 import { SarprasModule } from './sarpras/sarpras.module';
+import { DusunModule } from './dusun/dusun.module';
+import { RukunWargaModule } from './rukun-warga/rukun-warga.module';
 
 @Module({
   imports: [
@@ -68,6 +70,8 @@ import { SarprasModule } from './sarpras/sarpras.module';
     GeographModule,
     PeristiwaModule,
     SarprasModule,
+    DusunModule,
+    RukunWargaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

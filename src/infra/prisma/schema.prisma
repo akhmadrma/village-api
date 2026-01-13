@@ -123,11 +123,11 @@ model Penduduk {
   userId String?        @unique
   user   User?          @relation(fields: [userId], references: [id])
 
-  ketuaRT RukunTetangga?
-  ketuaRW RukunWarga?
-  ketuaDusun Dusun?
-  aparatur AparaturDesa?
-  ketuaLembagaDesa LembagaDesa?
+  ketuaRT RukunTetangga? @relation("KetuaRT")
+  ketuaRW RukunWarga? @relation("KetuaRW")
+  ketuaDusun Dusun? @relation("KetuaDusun")
+  aparatur AparaturDesa? @relation("AparaturDesa")
+  ketuaLembagaDesa LembagaDesa? @relation("KetuaLembagaDesa")
 }
 
 model KartuKeluarga {
@@ -229,7 +229,7 @@ model LembagaDesa{
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketua Penduduk @relation("KetuaLembagaDesa",fields: [ketuaId], references: [id])
   ketuaId String @unique
 }
 
@@ -240,7 +240,7 @@ model RukunTetangga{
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketua Penduduk @relation("KetuaRT",fields: [ketuaId], references: [id])
   ketuaId String @unique
 
   RukunWarga RukunWarga @relation(fields: [RukunWargaId], references: [id])
@@ -253,7 +253,7 @@ model RukunWarga{
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketua Penduduk @relation("KetuaRW",fields: [ketuaId], references: [id])
   ketuaId String @unique
 
   dusun Dusun @relation(fields: [dusunId], references: [id])
@@ -268,7 +268,7 @@ model Dusun{
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ketua Penduduk @relation(fields: [ketuaId], references: [id])
+  ketua Penduduk @relation("KetuaDusun",fields: [ketuaId], references: [id])
   ketuaId String @unique
 
   RukunWarga RukunWarga[]
@@ -288,7 +288,7 @@ model AparaturDesa{
   updatedAt DateTime @updatedAt
 
   jabatan JabatanAparaturDesa
-  aparatur Penduduk @relation(fields: [aparaturId], references: [id])
+  aparatur Penduduk @relation("AparaturDesa",fields: [aparaturId], references: [id])
   aparaturId String @unique
 
 }
