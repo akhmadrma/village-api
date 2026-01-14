@@ -23,7 +23,7 @@ enum KategoriBencana {
 }
 
 enum KategoriKeamanan{
-    OPERASI_KEAMANAN
+  OPERASI_KEAMANAN
   PENCURIAN
   PEMERKOSAAN
   KENAKALAN_REMAJA
@@ -189,3 +189,30 @@ model MonografiDesa {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
+
+//Kewenangan Desa
+model BidangKewenangan{
+    id String @id @default(uuid())
+    nama String @unique
+    KewenanganDesa KewenanganDesa[]
+}
+model KategoriKewenangan{
+    id String @id @default(uuid())
+    nama String @unique
+    KewenanganDesa KewenanganDesa[]
+}
+model KewenanganDesa{
+    id String @id @default(uuid())
+    nama String @unique
+    tanggalPenetapan DateTime
+    landasanHukumUrl String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+  kategoriKewenangan String
+  namaKategoriKewenangan KategoriKewenangan @relation(fields: [kategoriKewenangan], references: [nama])
+
+  bidangKewenangan String
+  namaBidangKewenangan BidangKewenangan @relation(fields: [bidangKewenangan], references: [nama])
+}
+
