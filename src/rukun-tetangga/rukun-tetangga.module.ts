@@ -4,6 +4,6 @@ import { RukunTetanggaController } from './rukun-tetangga.controller';
 
 @Module({
   providers: [RukunTetanggaService],
-  controllers: [RukunTetanggaController]
+  controllers: [RukunTetanggaController],
 })
 export class RukunTetanggaModule {}
