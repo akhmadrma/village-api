@@ -1,9 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../infra/prisma';
 import { RedisCacheRepository } from '../infra/cache';
 import { CreatePendudukDto, UpdatePendudukDto } from './dto';
 import { AppLogger } from '../common/logger';
-import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class PendudukService {
@@ -17,6 +20,9 @@ export class PendudukService {
   ) {}
 
   async create(dto: CreatePendudukDto) {
+    if (await this.findByNik(dto.nik)) {
+      throw new ConflictException('Penduduk with this nik already exists');
+    }
     const penduduk = await this.prisma.penduduk.create({
       data: {
         nik: dto.nik,
@@ -122,6 +128,9 @@ export class PendudukService {
     await this.findById(id);
 
     const data: Record<string, unknown> = { ...dto };
+    if (dto.nik && (await this.findByNik(dto.nik))) {
+      throw new ConflictException('Penduduk with this nik already exists');
+    }
     if (dto.tanggalLahir) {
       data.tanggalLahir = new Date(dto.tanggalLahir);
     }

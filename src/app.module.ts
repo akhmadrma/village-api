@@ -25,6 +25,10 @@ import { PendudukModule } from './penduduk';
 import { MonografiModule } from './monografi';
 import { GeographModule } from './geograph';
 import { PeristiwaModule } from './peristiwa/peristiwa.module';
+import { SarprasModule } from './sarpras/sarpras.module';
+import { DusunModule } from './dusun/dusun.module';
+import { RukunWargaModule } from './rukun-warga/rukun-warga.module';
+import { RukunTetanggaModule } from './rukun-tetangga/rukun-tetangga.module';
 import { KewenanganModule } from './kewenangan/kewenangan.module';
 
 @Module({
@@ -67,6 +71,10 @@ import { KewenanganModule } from './kewenangan/kewenangan.module';
     MonografiModule,
     GeographModule,
     PeristiwaModule,
+    SarprasModule,
+    DusunModule,
+    RukunWargaModule,
+    RukunTetanggaModule,
     KewenanganModule,
   ],
   controllers: [AppController],
